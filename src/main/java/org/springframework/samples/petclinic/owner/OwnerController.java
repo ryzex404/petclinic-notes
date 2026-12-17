@@ -15,6 +15,7 @@
  */
 package org.springframework.samples.petclinic.owner;
 
+import org.springframework.samples.petclinic.note.PetNoteService;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -52,8 +53,11 @@ class OwnerController {
 
 	private final OwnerRepository owners;
 
-	public OwnerController(OwnerRepository owners) {
+	private final PetNoteService petNotes;
+
+	public OwnerController(OwnerRepository owners, PetNoteService petNotes) {
 		this.owners = owners;
+		this.petNotes = petNotes;
 	}
 
 	@InitBinder
@@ -183,6 +187,8 @@ class OwnerController {
 		Owner owner = optionalOwner.orElseThrow(() -> new IllegalArgumentException(
 				"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
 		mav.addObject(owner);
+		List<Integer> petIds = owner.getPets().stream().map(Pet::getId).toList();
+		mav.addObject("petNotesMap", this.petNotes.getNotesMapForPets(petIds));
 		return mav;
 	}
 
